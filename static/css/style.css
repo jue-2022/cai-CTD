@@ -1,0 +1,58 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.card-header {
+    font-weight: 500;
+}
+
+@media print {
+    .container > *:not(.card) {
+        display: none;
+    }
+    .card {
+        border: 1px solid #000;
+        box-shadow: none;
+    }
+    .btn {
+        display: none;
+    }
+    #historyTable {
+        display: none;
+    }
+}
+
+/* 专利标记样式 */
+.patent-badge {
+    font-size: 0.8rem;
+    background-color: #e9ecef;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.model-metrics {
+    font-size: 0.8rem;
+    background-color: #e7f1ff;
+    border-left: 3px solid #0d6efd;
+    padding: 0.5rem;
+    margin-top: 0.8rem;
+    border-radius: 4px;
+}
+
+.flowchart {
+    background: #f1f3f5;
+    padding: 0.8rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.flowchart-step {
+    margin: 5px 0;
+}
+
+.input-hint {
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-top: 2px;
+}

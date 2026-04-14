@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>妊娠不良结局风险预测系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container py-4">
+        <!-- 标题 -->
+        <div class="text-center mb-4">
+            <h1 class="display-5 fw-bold">🏥 妊娠不良结局风险预测系统</h1>
+            <p class="text-muted">科研辅助工具 · 非临床诊断用途</p>
+        </div>
+
+        <!-- 模型选择卡片 -->
+        <div class="row g-4 mb-5">
+            <!-- CTD卡片 -->
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="h5 mb-0">🧬 CTD 风险预测</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">结缔组织病合并妊娠不良结局风险预测</p>
+                        <p class="small text-secondary">
+                            <strong>发明专利：</strong>结缔组织病相关不良妊娠结局风险预测方法及系统<br>
+                            <strong>模块：</strong>101 数据采集 · 102 模型计算 · 103 风险分层 · 104 输出显示
+                        </p>
+                        <div class="model-metrics">
+                            <strong>📊 模型性能</strong><br>
+                            训练集 AUC = 0.935 (95%CI 0.901-0.969)<br>
+                            测试集 AUC = 0.887 (95%CI 0.823-0.951)<br>
+                            基于 LASSO 回归 (λ=0.0063) 筛选 5 项独立预测因子
+                        </div>
+                        <button class="btn btn-outline-primary w-100 mt-2" type="button" data-bs-toggle="collapse" data-bs-target="#ctdForm">
+                            开始评估
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RSA卡片 -->
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h3 class="h5 mb-0">🩺 RSA 风险预测</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">复发性流产相关不良妊娠结局风险预测</p>
+                        <p class="small text-secondary">
+                            <strong>发明专利：</strong>复发性流产相关不良妊娠结局风险预测方法及系统<br>
+                            <strong>模块：</strong>101 数据采集 · 102 免疫分型 · 103 模型计算 · 104 风险输出 · 105 交互界面
+                        </p>
+                        <div class="model-metrics">
+                            <strong>📊 模型性能</strong><br>
+                            自身免疫型：基于 154 例多因素 Logistic 回归 (表9)<br>
+                            同种免疫型：基于 148 例多因素 Logistic 回归 (表16)<br>
+                            总样本 302 例，关键预测因子经单因素及临床意义确认
+                        </div>
+                        <button class="btn btn-outline-success w-100 mt-2" type="button" data-bs-toggle="collapse" data-bs-target="#rsaForm">
+                            开始评估
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTD 表单 -->
+        <div class="collapse mb-4" id="ctdForm">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h4 class="h6 mb-0">CTD 指标输入（5项）</h4>
+                </div>
+                <div class="card-body">
+                    <form id="ctdPredictForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">狼疮抗凝物 (LA)</label>
+                                <select class="form-select" name="la_positive">
+                                    <option value="false">阴性</option>
+                                    <option value="true">阳性</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">抗β₂糖蛋白I抗体</label>
+                                <select class="form-select" name="anti_b2gpi_positive">
+                                    <option value="false">阴性</option>
+                                    <option value="true">阳性</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">D-二聚体 (mg/L)</label>
+                                <input type="number" step="0.1" class="form-control" name="d_dimer" value="0.5" required>
+                                <div class="input-hint">正常 ≤0.5，升高为危险因素 (OR=1.36)</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">NLR</label>
+                                <input type="number" step="0.1" class="form-control" name="nlr" value="3.0" required>
+                                <div class="input-hint">正常 ≤3.0，升高为危险因素 (OR=1.08)</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">血红蛋白 Hb (g/L)</label>
+                                <input type="number" step="1" class="form-control" name="hb" value="120" required>
+                                <div class="input-hint">正常 110-150，降低为危险因素 (OR=1.02)</div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-primary">计算风险</button>
+                            <button type="reset" class="btn btn-outline-secondary ms-2">重置</button>
+                        </div>
+                    </form>
+                    <!-- CTD结果展示 -->
+                    <div id="ctdResult" class="mt-3" style="display:none;">
+                        <hr>
+                        <h5>预测结果</h5>
+                        <p>风险概率：<strong id="ctdProb"></strong></p>
+                        <p>风险等级：<strong id="ctdLevel"></strong></p>
+                        <p>列线图总分：<span id="ctdScore"></span></p>
+                        <p class="text-secondary">管理建议：<span id="ctdAdvice"></span></p>
+                        <button class="btn btn-sm btn-outline-secondary" id="printCTDBtn">🖨️ 打印报告</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RSA 表单 -->
+        <div class="collapse mb-4" id="rsaForm">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h4 class="h6 mb-0">RSA 指标输入（9项）</h4>
+                </div>
+                <div class="card-body">
+                    <!-- 分型流程图 -->
+                    <div class="flowchart mb-3">
+                        <strong>🔬 免疫分型规则（依据论文）</strong>
+                        <div class="flowchart-step">ANA阳性 或 APA阳性？ → 是 → <span class="badge bg-warning">自身免疫型</span></div>
+                        <div class="flowchart-step">└─ 否 → NK细胞 &gt; 18%？ → 是 → <span class="badge bg-info">同种免疫型</span></div>
+                        <div class="flowchart-step">　　　　　　　　　　 └─ 否 → <span class="badge bg-secondary">未分型</span></div>
+                    </div>
+                    <form id="rsaPredictForm">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">流产次数</label>
+                                <input type="number" class="form-control" name="miscarriage_count" value="2" min="0" required>
+                                <div class="input-hint">≥3次为高危因素</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">ANA抗核抗体</label>
+                                <select class="form-select" name="ana_positive">
+                                    <option value="false">阴性</option>
+                                    <option value="true">阳性</option>
+                                </select>
+                                <div class="input-hint">阳性→自身免疫型 (OR=4.14)</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">APA抗磷脂抗体</label>
+                                <select class="form-select" name="apa_positive">
+                                    <option value="false">阴性</option>
+                                    <option value="true">阳性</option>
+                                </select>
+                                <div class="input-hint">阳性→自身免疫型 (OR=3.31)</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">NK细胞比例 (%)</label>
+                                <input type="number" step="0.1" class="form-control" name="nk_cell_ratio" value="18.0" required>
+                                <div class="input-hint">正常 ≤18%，升高为同种免疫型危险因素 (OR=1.43)</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">25-羟维生素D (ng/mL)</label>
+                                <input type="number" step="0.1" class="form-control" name="vitamin_d" value="25.0" required>
+                                <div class="input-hint">正常≥30，降低为危险因素</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">蛋白C活性 (%)</label>
+                                <input type="number" step="0.1" class="form-control" name="protein_c_activity" value="90.0" required>
+                                <div class="input-hint">正常≥70%，降低为危险因素 (OR=1.07)</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">使用阿司匹林</label>
+                                <select class="form-select" name="aspirin_use">
+                                    <option value="false">否</option>
+                                    <option value="true">是</option>
+                                </select>
+                                <div class="input-hint">保护因素 (自身免疫型 OR=0.09)</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">使用低分子肝素</label>
+                                <select class="form-select" name="lmwh_use">
+                                    <option value="false">否</option>
+                                    <option value="true">是</option>
+                                </select>
+                                <div class="input-hint">保护因素</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">使用糖皮质激素</label>
+                                <select class="form-select" name="gc_use">
+                                    <option value="false">否</option>
+                                    <option value="true">是</option>
+                                </select>
+                                <div class="input-hint">同种免疫型保护因素 (OR=0.23)</div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-success">计算风险</button>
+                            <button type="reset" class="btn btn-outline-secondary ms-2">重置</button>
+                        </div>
+                    </form>
+                    <!-- RSA结果展示 -->
+                    <div id="rsaResult" class="mt-3" style="display:none;">
+                        <hr>
+                        <h5>预测结果</h5>
+                        <p>免疫分型：<strong id="rsaImmuneType"></strong> <small class="text-muted" id="rsaImmuneDesc"></small></p>
+                        <p>风险概率：<strong id="rsaProb"></strong></p>
+                        <p>风险等级：<strong id="rsaLevel"></strong></p>
+                        <p class="text-secondary">管理建议：<span id="rsaAdvice"></span></p>
+                        <button class="btn btn-sm btn-outline-secondary" id="printRSABtn">🖨️ 打印报告</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史记录 -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="h6 mb-0">📋 最近评估记录</h4>
+                <button class="btn btn-sm btn-outline-primary" onclick="exportHistoryToCSV()">📤 导出CSV</button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>时间</th>
+                                <th>模型</th>
+                                <th>风险概率</th>
+                                <th>风险等级</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable">
+                            <tr><td colspan="6" class="text-center text-muted">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
